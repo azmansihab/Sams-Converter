@@ -362,3 +362,82 @@ document.getElementById("downloadPhotosBtn").addEventListener("click", async () 
     btn.disabled = false;
   }
 });
+
+// Pemisah Otomatis BUMI & BGN
+const BUMI_SUFFIXES = ["_A", "_C", "_D", "_SELFIE", "_STIKER", "_UKUR"];
+const BGN_SUFFIXES = ["_1_F1", "_1_F2", "_1_G"];
+
+let splitQueue = { BUMI: [], BGN: [], LAINNYA: [] };
+
+function classifyFileByName(filename) {
+  const nameWithoutExt = filename.replace(/\.[^/.]+$/, "").toUpperCase();
+  if (BGN_SUFFIXES.some(suffix => nameWithoutExt.endsWith(suffix))) return "BGN";
+  if (BUMI_SUFFIXES.some(suffix => nameWithoutExt.endsWith(suffix))) return "BUMI";
+  return "LAINNYA";
+}
+
+document.getElementById("splitFiles").addEventListener("change", e => {
+  const files = Array.from(e.target.files);
+  splitQueue = { BUMI: [], BGN: [], LAINNYA: [] };
+
+  files.forEach(file => {
+    const group = classifyFileByName(file.name);
+    splitQueue[group].push(file);
+  });
+
+  document.getElementById("splitFileInfo").textContent = files.length
+    ? `${files.length} file dipilih.`
+    : "Belum ada file dipilih.";
+  document.getElementById("countBumi").textContent = splitQueue.BUMI.length;
+  document.getElementById("countBgn").textContent = splitQueue.BGN.length;
+
+  const status = document.getElementById("splitStatus");
+  const btn = document.getElementById("downloadSplitBtn");
+
+  if (!files.length) {
+    status.textContent = "Menunggu file yang akan dipisahkan...";
+    btn.disabled = true;
+    return;
+  }
+
+  let msg = `Siap dikemas: ${splitQueue.BUMI.length} file BUMI dan ${splitQueue.BGN.length} file BGN.`;
+  if (splitQueue.LAINNYA.length > 0) {
+    msg += ` (${splitQueue.LAINNYA.length} file tidak sesuai format dimasukkan ke folder LAINNYA).`;
+  }
+  status.textContent = msg;
+  btn.disabled = false;
+});
+
+document.getElementById("downloadSplitBtn").addEventListener("click", async () => {
+  const btn = document.getElementById("downloadSplitBtn");
+  const status = document.getElementById("splitStatus");
+  btn.disabled = true;
+
+  try {
+    const zip = new JSZip();
+    const bumiFolder = zip.folder("BUMI");
+    const bgnFolder = zip.folder("BGN");
+
+    splitQueue.BUMI.forEach(file => bumiFolder.file(file.name, file));
+    splitQueue.BGN.forEach(file => bgnFolder.file(file.name, file));
+
+    if (splitQueue.LAINNYA.length > 0) {
+      const otherFolder = zip.folder("LAINNYA");
+      splitQueue.LAINNYA.forEach(file => otherFolder.file(file.name, file));
+    }
+
+    status.textContent = "Membuat file ZIP BUMI & BGN...";
+    const blob = await zip.generateAsync({ type: "blob" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "HASIL_PISAH_BUMI_BGN.zip";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    status.textContent = "Berhasil! ZIP dengan folder BUMI & BGN sudah diunduh.";
+  } catch (err) {
+    status.textContent = `Gagal membuat ZIP: ${err.message}`;
+  } finally {
+    btn.disabled = false;
+  }
+});

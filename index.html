@@ -22,6 +22,7 @@
       <button class="pill-btn active" data-tab="nop">1. Daftar NOP</button>
       <button class="pill-btn" data-tab="pdf">2. PDF SPOP/LSPOP</button>
       <button class="pill-btn" data-tab="photo">3. Foto Lapangan</button>
+      <button class="pill-btn" data-tab="split">4. Pisah BUMI &amp; BGN</button>
     </nav>
     <button id="themeToggle" class="icon-btn" title="Ganti Tema">◐</button>
   </header>
@@ -134,6 +135,47 @@
 
       <div class="note" id="photoStatus">Belum ada foto yang diunggah.</div>
       <div id="photoList" class="photo-grid"></div>
+    </section>
+
+    <!-- TAB 4: PEMISAH BUMI & BGN -->
+    <section id="tab-split" class="panel">
+      <h2>Pemisah Otomatis Folder BUMI &amp; BGN</h2>
+      <p class="sub">
+        Upload seluruh file JPG hasil rename (SPOP, LSPOP, dan foto lapangan). Sistem akan otomatis mengelompokkannya ke dalam folder <strong>BUMI</strong> dan <strong>BGN</strong> sesuai akhiran nama file.
+      </p>
+
+      <div class="grid-2">
+        <div>
+          <label for="splitFiles">Upload File JPG (bisa pilih banyak sekaligus)</label>
+          <input type="file" id="splitFiles" accept="image/*,.jpg,.jpeg,.png" multiple />
+          <p id="splitFileInfo" class="sub small">Belum ada file dipilih.</p>
+
+          <button id="downloadSplitBtn" class="primary-btn mt" disabled>
+            Download ZIP (BUMI &amp; BGN)
+          </button>
+        </div>
+
+        <div class="info-card">
+          <h3>Hasil Klasifikasi Otomatis</h3>
+          <div class="stat-grid">
+            <div class="stat">
+              <span class="stat-val" id="countBumi">0</span>
+              <span class="stat-lbl">Folder BUMI</span>
+            </div>
+            <div class="stat">
+              <span class="stat-val" id="countBgn">0</span>
+              <span class="stat-lbl">Folder BGN</span>
+            </div>
+          </div>
+          <div class="note" id="splitStatus">
+            Menunggu file yang akan dipisahkan...
+          </div>
+          <ul class="mini-list">
+            <li><strong>BUMI:</strong> <code>_A</code>, <code>_C</code>, <code>_D</code>, <code>_SELFIE</code>, <code>_STIKER</code>, <code>_UKUR</code></li>
+            <li><strong>BGN:</strong> <code>_1_F1</code>, <code>_1_F2</code>, <code>_1_G</code></li>
+          </ul>
+        </div>
+      </div>
     </section>
   </main>
 
