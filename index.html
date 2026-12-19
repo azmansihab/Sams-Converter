@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spatial Document Manager — NOP Renamer & Converter</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">SD</div>
+      <div>
+        <h1>Spatial Document Manager</h1>
+        <p>Persiapan Berkas SPOP/LSPOP & Foto Lapangan untuk ArcGIS</p>
+      </div>
+    </div>
+    <nav class="pill-nav" role="tablist">
+      <button class="pill-btn active" data-tab="nop">1. Daftar NOP</button>
+      <button class="pill-btn" data-tab="pdf">2. PDF SPOP/LSPOP</button>
+      <button class="pill-btn" data-tab="photo">3. Foto Lapangan</button>
+    </nav>
+    <button id="themeToggle" class="icon-btn" title="Ganti Tema">◐</button>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: NOP MANAGER -->
+    <section id="tab-nop" class="panel active">
+      <h2>Daftar Nomor Objek Pajak (NOP)</h2>
+      <p class="sub">
+        Masukkan satu NOP per baris sesuai urutan kelompok 4 halaman pada file PDF gabungan.
+        Tanda titik/strip akan dibersihkan otomatis jika opsi diaktifkan.
+      </p>
+
+      <div class="grid-2">
+        <div>
+          <label for="nopList">Input NOP (1 baris = 1 objek pajak)</label>
+          <textarea id="nopList" placeholder="35.09.120.001.001-0001.0&#10;35.09.120.001.001-0002.0&#10;35.09.120.001.001-0003.0"></textarea>
+          <div class="row-actions">
+            <label class="checkbox-label">
+              <input type="checkbox" id="stripPunctuation" checked />
+              Hapus tanda titik &amp; strip pada nama file (direkomendasikan untuk ArcGIS)
+            </label>
+          </div>
+        </div>
+        <div class="info-card">
+          <h3>Ringkasan Validasi</h3>
+          <div class="stat-grid">
+            <div class="stat">
+              <span class="stat-val" id="nopCount">0</span>
+              <span class="stat-lbl">Total NOP Unik</span>
+            </div>
+            <div class="stat">
+              <span class="stat-val" id="nopDupCount">0</span>
+              <span class="stat-lbl">Duplikat</span>
+            </div>
+          </div>
+          <div class="note" id="nopStatus">
+            Belum ada NOP yang dimasukkan.
+          </div>
+          <h4>Standar Format Nama File</h4>
+          <ul class="mini-list">
+            <li><strong>SPOP Hal 1:</strong> <code>NOP_C.jpg</code></li>
+            <li><strong>SPOP Hal 2:</strong> <code>NOP_D.jpg</code></li>
+            <li><strong>LSPOP Hal 1:</strong> <code>NOP_1_F1.jpg</code></li>
+            <li><strong>LSPOP Hal 2:</strong> <code>NOP_1_F2.jpg</code></li>
+            <li><strong>Tampak Depan:</strong> <code>NOP_A.jpg</code></li>
+            <li><strong>Tampak Samping:</strong> <code>NOP_1_G.jpg</code></li>
+            <li><strong>Selfie:</strong> <code>NOP_SELFIE.jpg</code></li>
+            <li><strong>Pengukuran:</strong> <code>NOP_UKUR.jpg</code></li>
+            <li><strong>Stiker NOP:</strong> <code>NOP_STIKER.jpg</code></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PDF MANAGER -->
+    <section id="tab-pdf" class="panel">
+      <h2>PDF Splitter &amp; JPG Converter (SPOP / LSPOP)</h2>
+      <p class="sub">
+        Upload satu PDF gabungan. Setiap 4 halaman akan otomatis dipecah menjadi <code>_C</code>, <code>_D</code>, <code>_1_F1</code>, dan <code>_1_F2</code>.
+      </p>
+
+      <div class="grid-2">
+        <div>
+          <label for="pdfFile">File PDF Gabungan</label>
+          <input type="file" id="pdfFile" accept=".pdf,application/pdf" />
+          <p id="pdfFileInfo" class="sub small">Belum ada file dipilih.</p>
+
+          <label for="pdfOutputType" class="mt">Format Output</label>
+          <select id="pdfOutputType">
+            <option value="jpg">JPG saja (direkomendasikan untuk attachment ArcGIS)</option>
+            <option value="both">JPG dan PDF 1 halaman</option>
+          </select>
+
+          <label for="pdfScale" class="mt">Kualitas Resolusi JPG</label>
+          <select id="pdfScale">
+            <option value="1.5">Standar (ukuran ringan)</option>
+            <option value="2" selected>Tinggi (direkomendasikan)</option>
+            <option value="2.5">Sangat tinggi</option>
+          </select>
+
+          <button id="processPdfBtn" class="primary-btn mt">
+            Konversi &amp; Download ZIP PDF/JPG
+          </button>
+        </div>
+
+        <div class="info-card">
+          <h3>Status Pemrosesan</h3>
+          <div class="progress">
+            <div class="bar" id="pdfProgressBar"></div>
+          </div>
+          <pre id="pdfStatus" class="status-box">Menunggu file PDF...</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PHOTO MANAGER -->
+    <section id="tab-photo" class="panel">
+      <h2>Photo Renamer (Dokumentasi Lapangan)</h2>
+      <p class="sub">
+        Upload foto lapangan, lalu pasangkan setiap foto dengan NOP dan kategori. Gunakan fitur batch di bawah untuk mempercepat pengisian.
+      </p>
+
+      <div class="toolbar">
+        <input type="file" id="photoFiles" accept="image/*" multiple />
+        <button id="downloadPhotosBtn" class="primary-btn" disabled>
+          Download ZIP Foto
+        </button>
+      </div>
+
+      <div class="note" id="photoStatus">Belum ada foto yang diunggah.</div>
+      <div id="photoList" class="photo-grid"></div>
+    </section>
+  </main>
+
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
