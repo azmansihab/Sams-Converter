@@ -24,6 +24,7 @@
       <button class="pill-btn" data-tab="photo">Foto Lapangan</button>
       <button class="pill-btn" data-tab="split">Pisah BUMI &amp; BGN</button>
       <button class="pill-btn" data-tab="qr">QR Generator</button>
+      <button class="pill-btn" data-tab="lhpl">LHPL Editor</button>
     </nav>
     <button id="themeToggle" class="icon-btn" title="Ganti Tema">◐</button>
   </header>
@@ -217,6 +218,214 @@
       </div>
 
       <div id="qrPreviewGrid" class="photo-grid"></div>
+    </section>
+
+    <!-- TAB 6: LHPL TEMPLATE EDITOR -->
+    <section id="tab-lhpl" class="panel">
+      <h2>LHPL Template Editor (Cetak / Save as PDF)</h2>
+      <p class="sub">
+        Isi data objek pajak, upload foto tampak depan/samping serta peta sebelum/sesudah, lalu klik <strong>Cetak / Save PDF (A4)</strong>.
+      </p>
+
+      <div class="grid-2 no-print">
+        <div class="info-card">
+          <h3>Data &amp; Keterangan Objek Pajak</h3>
+
+          <label for="lhplNop">NOP</label>
+          <input type="text" id="lhplNop" placeholder="317305000200700440" />
+
+          <label for="lhplNamaOp" class="mt">Nama OP</label>
+          <input type="text" id="lhplNamaOp" placeholder="RUKO / RUMAH TAPAK / WARUNG KELONTONG" />
+
+          <div class="stat-grid mt">
+            <div>
+              <label for="lhplJmlBgn">Jumlah Bangunan</label>
+              <input type="number" id="lhplJmlBgn" value="1" min="1" />
+            </div>
+            <div>
+              <label for="lhplAlat">Alat Ukur</label>
+              <input type="text" id="lhplAlat" value="Distometer" />
+            </div>
+          </div>
+
+          <div class="stat-grid">
+            <div>
+              <label for="lhplKel">Kelurahan</label>
+              <input type="text" id="lhplKel" value="CEMPAKA BARU" />
+            </div>
+            <div>
+              <label for="lhplKec">Kecamatan</label>
+              <input type="text" id="lhplKec" value="KEMAYORAN" />
+            </div>
+          </div>
+
+          <label for="lhplLuasBumi" class="mt">1. Luas Bumi SPPT vs Pengukuran</label>
+          <select id="lhplLuasBumi">
+            <option value="Sesuai">Sesuai</option>
+            <option value="Tidak Sesuai" selected>Tidak Sesuai</option>
+          </select>
+
+          <label for="lhplLuasBgn" class="mt">2. Luas Bangunan SPPT vs Pengukuran</label>
+          <select id="lhplLuasBgn">
+            <option value="Sesuai">Sesuai</option>
+            <option value="Tidak Sesuai" selected>Tidak Sesuai</option>
+          </select>
+
+          <label for="lhplStatus" class="mt">Status Pengukuran</label>
+          <select id="lhplStatus">
+            <option value="Pembaharuan Informasi" selected>Pembaharuan Informasi</option>
+            <option value="Pecah Bidang">Pecah Bidang</option>
+            <option value="Gabung Bidang">Gabung Bidang</option>
+            <option value="Bidang Baru">Bidang Baru</option>
+            <option value="Fasum">Fasum</option>
+          </select>
+
+          <div class="stat-grid mt">
+            <div>
+              <label for="lhplPeruntukan">Peruntukan Bangunan</label>
+              <select id="lhplPeruntukan">
+                <option value="Komersial" selected>Komersial</option>
+                <option value="Non-Komersial">Non-Komersial</option>
+              </select>
+            </div>
+            <div>
+              <label for="lhplBuktiHak">Diperlihatkan Bukti Hak</label>
+              <select id="lhplBuktiHak">
+                <option value="Ya">Ya</option>
+                <option value="Tidak" selected>Tidak</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="stat-grid mt">
+            <div>
+              <label for="lhplSfm">Senior Field Manager</label>
+              <input type="text" id="lhplSfm" value="Ferdinan Firdaus" />
+            </div>
+            <div>
+              <label for="lhplSurveyor">Junior Spatial Tax Surveyor</label>
+              <input type="text" id="lhplSurveyor" value="Azman Sidi Habibie" />
+            </div>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <h3>Upload Foto, Peta &amp; Logo</h3>
+
+          <label for="lhplFotoDepan">Foto Tampak Depan</label>
+          <input type="file" id="lhplFotoDepan" accept="image/*" />
+
+          <label for="lhplFotoSamping" class="mt">Foto Tampak Samping / Sudut Lainnya</label>
+          <input type="file" id="lhplFotoSamping" accept="image/*" />
+
+          <label for="lhplPetaSebelum" class="mt">Peta Sebelum Pengukuran (Garis Merah)</label>
+          <input type="file" id="lhplPetaSebelum" accept="image/*" />
+
+          <label for="lhplPetaSesudah" class="mt">Peta Sesudah Pengukuran (Hijau &amp; Kuning)</label>
+          <input type="file" id="lhplPetaSesudah" accept="image/*" />
+
+          <label for="lhplLogo" class="mt">Logo Jaya Raya (Opsional)</label>
+          <input type="file" id="lhplLogo" accept="image/*" />
+
+          <button id="printLhplBtn" class="primary-btn mt" style="width:100%;">
+            Cetak / Save as PDF (A4)
+          </button>
+        </div>
+      </div>
+
+      <!-- AREA PREVIEW & CETAK A4 -->
+      <div id="lhplPaper" class="lhpl-paper">
+        <div class="lhpl-header">
+          <img id="prevLhplLogo" class="lhpl-logo" alt="" style="display:none;" />
+          <div class="lhpl-header-text">
+            <div class="lhpl-agency">BADAN PENDAPATAN DAERAH</div>
+            <div class="lhpl-province">PROVINSI DAERAH KHUSUS IBUKOTA JAKARTA</div>
+            <div class="lhpl-addr">Gedung Dinas Teknis Jl. Abdul Muis No. 66 Jakarta Pusat 10160</div>
+            <div class="lhpl-addr">Telp. 021-3865580 - Call Center Halo Pajak Jakarta 1500177</div>
+          </div>
+        </div>
+
+        <div class="lhpl-title">
+          LAPORAN HASIL PENINJAUAN LAPANGAN - PENGUKURAN<br />
+          OBJEK PBB-P2 PADA KEGIATAN PEMELIHARAAN DAN PENINGKATAN<br />
+          KUALITAS DATA PAJAK DAERAH TAHUN 2026
+        </div>
+
+        <div class="lhpl-section-bar">FOTO OBJEK PAJAK</div>
+        <div class="lhpl-photo-row">
+          <div class="lhpl-box">
+            <div class="lhpl-box-title">TAMPAK DEPAN</div>
+            <div class="lhpl-img-slot"><img id="prevFotoDepan" alt="" /></div>
+          </div>
+          <div class="lhpl-box">
+            <div class="lhpl-box-title">TAMPAK SAMPING / SUDUT LAINNYA</div>
+            <div class="lhpl-img-slot"><img id="prevFotoSamping" alt="" /></div>
+          </div>
+        </div>
+
+        <div class="lhpl-section-bar">GAMBAR PETA LOKASI OBJEK PAJAK</div>
+        <div class="lhpl-photo-row">
+          <div class="lhpl-box">
+            <div class="lhpl-box-title">SEBELUM</div>
+            <div class="lhpl-img-slot map"><img id="prevPetaSebelum" alt="" /></div>
+          </div>
+          <div class="lhpl-box">
+            <div class="lhpl-box-title">SESUDAH</div>
+            <div class="lhpl-img-slot map"><img id="prevPetaSesudah" alt="" /></div>
+          </div>
+        </div>
+
+        <div class="lhpl-note-grid">
+          <div class="lhpl-note-box">
+            <strong>KETERANGAN GAMBAR PETA :</strong>
+            <ol>
+              <li>Basemap Menggunakan Foto Udara Tahun 2023.</li>
+              <li>Garis Merah Merupakan Bentuk Bidang Sebelum Pengukuran.</li>
+              <li>Garis Hijau Merupakan Bentuk Bidang Sesudah Pengukuran.</li>
+              <li>Garis Kuning Merupakan Bentuk Bangunan Sesudah Pengukuran.</li>
+            </ol>
+          </div>
+          <div class="lhpl-data-box">
+            <div class="lhpl-data-title">DATA OBJEK PAJAK</div>
+            <table>
+              <tr><td>NOP</td><td>: <strong id="prevNop">-</strong></td></tr>
+              <tr><td>NAMA OP</td><td>: <span id="prevNamaOp">-</span></td></tr>
+              <tr><td>JML BANGUNAN</td><td>: <span id="prevJmlBgn">1</span></td></tr>
+              <tr><td>KELURAHAN</td><td>: <span id="prevKel">CEMPAKA BARU</span></td></tr>
+              <tr><td>KECAMATAN</td><td>: <span id="prevKec">KEMAYORAN</span></td></tr>
+            </table>
+          </div>
+        </div>
+
+        <div class="lhpl-section-bar">KESIMPULAN HASIL PENGUKURAN LAPANGAN</div>
+        <div class="lhpl-text-box">
+          <div>1. Luas Bumi SPPT dengan Luas Bumi Pengukuran : <strong id="prevLuasBumi">Tidak Sesuai</strong></div>
+          <div>2. Luas Bangunan SPPT dengan Luas Bangunan Pengukuran : <strong id="prevLuasBgn">Tidak Sesuai</strong></div>
+        </div>
+
+        <div class="lhpl-section-bar">KETERANGAN TAMBAHAN</div>
+        <div class="lhpl-text-box">
+          <div>1. Status Pengukuran : <strong id="prevStatus">Pembaharuan Informasi</strong></div>
+          <div>2. Pengukuran dilakukan dengan menggunakan <strong id="prevAlat">Distometer</strong></div>
+          <div>3. Peruntukan Bangunan untuk : <strong id="prevPeruntukan">Komersial</strong></div>
+          <div>4. Diperlihatkan Sertifikat / Bukti Hak Lainnya / Gambar Ukur Persil : <strong id="prevBuktiHak">Tidak</strong></div>
+        </div>
+
+        <div class="lhpl-sign-row">
+          <div class="lhpl-sign">
+            <div>Meneliti dan Menyetujui,</div>
+            <div>Senior Field Manager</div>
+            <div class="lhpl-sign-space"></div>
+            <div class="lhpl-sign-name" id="prevSfm">Ferdinan Firdaus</div>
+          </div>
+          <div class="lhpl-sign">
+            <div>Menyusun,</div>
+            <div>Junior Spatial Tax Surveyor</div>
+            <div class="lhpl-sign-space"></div>
+            <div class="lhpl-sign-name" id="prevSurveyor">Azman Sidi Habibie</div>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 

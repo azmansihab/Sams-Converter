@@ -559,3 +559,52 @@ document.getElementById("downloadQrZipBtn").addEventListener("click", async () =
     dlBtn.disabled = false;
   }
 });
+
+// LHPL Template Editor
+const lhplTextBindings = [
+  ["lhplNop", "prevNop", "-"],
+  ["lhplNamaOp", "prevNamaOp", "-"],
+  ["lhplJmlBgn", "prevJmlBgn", "1"],
+  ["lhplKel", "prevKel", "-"],
+  ["lhplKec", "prevKec", "-"],
+  ["lhplLuasBumi", "prevLuasBumi", "Tidak Sesuai"],
+  ["lhplLuasBgn", "prevLuasBgn", "Tidak Sesuai"],
+  ["lhplStatus", "prevStatus", "Pembaharuan Informasi"],
+  ["lhplAlat", "prevAlat", "Distometer"],
+  ["lhplPeruntukan", "prevPeruntukan", "Komersial"],
+  ["lhplBuktiHak", "prevBuktiHak", "Tidak"],
+  ["lhplSfm", "prevSfm", "Ferdinan Firdaus"],
+  ["lhplSurveyor", "prevSurveyor", "Azman Sidi Habibie"]
+];
+
+lhplTextBindings.forEach(([inputId, previewId, fallback]) => {
+  const el = document.getElementById(inputId);
+  const prev = document.getElementById(previewId);
+  if (!el || !prev) return;
+  const sync = () => { prev.textContent = el.value.trim() || fallback; };
+  el.addEventListener("input", sync);
+  el.addEventListener("change", sync);
+  sync();
+});
+
+function bindLhplImage(inputId, previewId) {
+  const input = document.getElementById(inputId);
+  const img = document.getElementById(previewId);
+  if (!input || !img) return;
+  input.addEventListener("change", e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    img.src = URL.createObjectURL(file);
+    img.style.display = "block";
+  });
+}
+
+bindLhplImage("lhplFotoDepan", "prevFotoDepan");
+bindLhplImage("lhplFotoSamping", "prevFotoSamping");
+bindLhplImage("lhplPetaSebelum", "prevPetaSebelum");
+bindLhplImage("lhplPetaSesudah", "prevPetaSesudah");
+bindLhplImage("lhplLogo", "prevLhplLogo");
+
+document.getElementById("printLhplBtn").addEventListener("click", () => {
+  window.print();
+});
