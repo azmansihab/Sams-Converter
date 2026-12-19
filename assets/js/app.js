@@ -178,13 +178,34 @@ document.getElementById("processPdfBtn").addEventListener("click", async () => {
 // Photo Renamer
 document.getElementById("photoFiles").addEventListener("change", e => {
   uploadedPhotos = Array.from(e.target.files).map((file, idx) => ({
-    id: idx,
+    id: Date.now() + idx + Math.random(),
     file,
     nop: "",
     category: ""
   }));
   renderPhotoList();
 });
+
+function duplicatePhoto(id) {
+  const index = uploadedPhotos.findIndex(p => p.id === id);
+  if (index === -1) return;
+
+  const source = uploadedPhotos[index];
+  const copy = {
+    id: Date.now() + Math.random(),
+    file: source.file,
+    nop: source.nop, // ikut menyalin NOP agar cepat diubah
+    category: ""     // kategori dikosongkan agar tidak langsung duplikat
+  };
+
+  uploadedPhotos.splice(index + 1, 0, copy);
+  renderPhotoList();
+}
+
+function deletePhoto(id) {
+  uploadedPhotos = uploadedPhotos.filter(p => p.id !== id);
+  renderPhotoList();
+}
 
 function renderPhotoList() {
   const container = document.getElementById("photoList");
@@ -199,6 +220,7 @@ function renderPhotoList() {
   uploadedPhotos.forEach(photo => {
     const card = document.createElement("div");
     card.className = "photo-card";
+    card.dataset.id = photo.id;
 
     const img = document.createElement("img");
     img.src = URL.createObjectURL(photo.file);
@@ -223,6 +245,23 @@ function renderPhotoList() {
     const result = document.createElement("div");
     result.className = "photo-result";
 
+    const actions = document.createElement("div");
+    actions.className = "photo-actions";
+
+    const dupBtn = document.createElement("button");
+    dupBtn.type = "button";
+    dupBtn.className = "action-btn";
+    dupBtn.textContent = "Duplikat";
+    dupBtn.addEventListener("click", () => duplicatePhoto(photo.id));
+
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "action-btn danger";
+    delBtn.textContent = "Hapus";
+    delBtn.addEventListener("click", () => deletePhoto(photo.id));
+
+    actions.append(dupBtn, delBtn);
+
     function sync() {
       const ext = photo.file.name.split(".").pop().toLowerCase();
       result.textContent = photo.nop && photo.category
@@ -241,7 +280,7 @@ function renderPhotoList() {
       sync();
     });
 
-    body.append(name, nopSel, catSel, result);
+    body.append(name, nopSel, catSel, result, actions);
     card.append(img, body);
     container.append(card);
     sync();
@@ -259,13 +298,34 @@ function updatePhotoStatus() {
   }
 
   const incomplete = uploadedPhotos.filter(p => !p.nop || !p.category).length;
-  const names = uploadedPhotos
-    .filter(p => p.nop && p.category)
-    .map(p => `${p.nop}_${p.category}.${p.file.name.split(".").pop().toLowerCase()}`.toLowerCase());
-  const hasDup = new Set(names).size !== names.length;
 
-  if (hasDup) {
-    status.textContent = "PERINGATAN: Ada nama file foto yang duplikat.";
+  // Hitung frekuensi nama file untuk deteksi duplikat
+  const nameCounts = {};
+  uploadedPhotos.forEach(p => {
+    if (p.nop && p.category) {
+      const ext = p.file.name.split(".").pop().toLowerCase();
+      const key = `${p.nop}_${p.category}.${ext}`.toLowerCase();
+      nameCounts[key] = (nameCounts[key] || 0) + 1;
+    }
+  });
+
+  let dupTotal = 0;
+  uploadedPhotos.forEach(p => {
+    const card = document.querySelector(`.photo-card[data-id="${p.id}"]`);
+    if (!card) return;
+    if (p.nop && p.category) {
+      const ext = p.file.name.split(".").pop().toLowerCase();
+      const key = `${p.nop}_${p.category}.${ext}`.toLowerCase();
+      const isDup = nameCounts[key] > 1;
+      card.classList.toggle("is-duplicate", isDup);
+      if (isDup) dupTotal++;
+    } else {
+      card.classList.remove("is-duplicate");
+    }
+  });
+
+  if (dupTotal > 0) {
+    status.textContent = `PERINGATAN: Ada ${dupTotal} kartu foto yang namanya duplikat (ditandai bingkai merah).`;
     btn.disabled = true;
   } else if (incomplete > 0) {
     status.textContent = `${incomplete} dari ${uploadedPhotos.length} foto belum dipilih NOP atau kategorinya.`;
