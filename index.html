@@ -23,6 +23,7 @@
       <button class="pill-btn" data-tab="pdf">2. PDF SPOP/LSPOP</button>
       <button class="pill-btn" data-tab="photo">3. Foto Lapangan</button>
       <button class="pill-btn" data-tab="split">4. Pisah BUMI &amp; BGN</button>
+      <button class="pill-btn" data-tab="qr">5. QR Generator</button>
     </nav>
     <button id="themeToggle" class="icon-btn" title="Ganti Tema">◐</button>
   </header>
@@ -176,6 +177,46 @@
           </ul>
         </div>
       </div>
+    </section>
+
+    <!-- TAB 5: QR GENERATOR -->
+    <section id="tab-qr" class="panel">
+      <h2>QR Code Generator (Stiker / Identitas NOP)</h2>
+      <p class="sub">
+        Otomatis membuat QR Code dari daftar NOP di <strong>Tab 1</strong> menggunakan format URL QuickChart.
+      </p>
+
+      <div class="grid-2">
+        <div>
+          <label for="qrOfficerName">Nama Petugas (Suffix Teks QR)</label>
+          <input type="text" id="qrOfficerName" value="AZMAN SIDI HABIBIE" />
+
+          <label for="qrSize" class="mt">Ukuran QR Code (px)</label>
+          <select id="qrSize">
+            <option value="200" selected>200 x 200 px (sesuai standar)</option>
+            <option value="300">300 x 300 px</option>
+            <option value="500">500 x 500 px (resolusi cetak)</option>
+          </select>
+
+          <div class="toolbar">
+            <button id="copyQrLinksBtn" class="action-btn" disabled>Salin Daftar Link</button>
+            <button id="downloadQrZipBtn" class="primary-btn" disabled>Download ZIP QR (PNG)</button>
+          </div>
+          <div class="note mt" id="qrStatus">Masukkan daftar NOP di Tab 1 terlebih dahulu.</div>
+        </div>
+
+        <div class="info-card">
+          <h3>Contoh Format Link</h3>
+          <p class="sub small" id="qrExampleLink" style="overflow-wrap:anywhere;">
+            https://quickchart.io/qr?size=200&amp;text=317305000200700130_AZMAN%20SIDI%20HABIBIE
+          </p>
+          <p class="sub small">
+            Total QR yang akan dibuat: <strong id="qrTotalCount">0</strong>
+          </p>
+        </div>
+      </div>
+
+      <div id="qrPreviewGrid" class="photo-grid"></div>
     </section>
   </main>
 

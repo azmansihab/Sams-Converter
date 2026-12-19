@@ -26,6 +26,7 @@ document.querySelectorAll(".pill-btn").forEach(btn => {
     btn.classList.add("active");
     document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
     if (btn.dataset.tab === "photo") renderPhotoList();
+    if (btn.dataset.tab === "qr") renderQrList();
   });
 });
 
@@ -439,5 +440,122 @@ document.getElementById("downloadSplitBtn").addEventListener("click", async () =
     status.textContent = `Gagal membuat ZIP: ${err.message}`;
   } finally {
     btn.disabled = false;
+  }
+});
+
+// QR Generator (QuickChart)
+function buildQrUrl(nop) {
+  const officer = document.getElementById("qrOfficerName").value.trim();
+  const size = document.getElementById("qrSize").value;
+  const textPayload = officer ? `${nop}_${officer}` : nop;
+  return `https://quickchart.io/qr?size=${size}&text=${encodeURIComponent(textPayload)}`;
+}
+
+function renderQrList() {
+  const grid = document.getElementById("qrPreviewGrid");
+  const nops = Array.from(new Set(getNopList()));
+  const status = document.getElementById("qrStatus");
+  const copyBtn = document.getElementById("copyQrLinksBtn");
+  const dlBtn = document.getElementById("downloadQrZipBtn");
+  const exampleEl = document.getElementById("qrExampleLink");
+  const countEl = document.getElementById("qrTotalCount");
+
+  countEl.textContent = nops.length;
+  exampleEl.textContent = buildQrUrl(nops[0] || "317305000200700130");
+  grid.innerHTML = "";
+
+  if (!nops.length) {
+    status.textContent = "Belum ada NOP. Masukkan daftar NOP di Tab 1 terlebih dahulu.";
+    copyBtn.disabled = true;
+    dlBtn.disabled = true;
+    return;
+  }
+
+  status.textContent = `${nops.length} QR Code siap digunakan atau diunduh.`;
+  copyBtn.disabled = false;
+  dlBtn.disabled = false;
+
+  nops.forEach(nop => {
+    const url = buildQrUrl(nop);
+    const card = document.createElement("div");
+    card.className = "photo-card";
+    card.style.textAlign = "center";
+    card.style.padding = "14px";
+
+    const img = document.createElement("img");
+    img.src = url;
+    img.alt = `QR ${nop}`;
+    img.style.width = "160px";
+    img.style.height = "160px";
+    img.style.objectFit = "contain";
+    img.style.margin = "0 auto 10px";
+    img.style.background = "#ffffff";
+    img.style.borderRadius = "8px";
+    img.style.padding = "6px";
+
+    const title = document.createElement("div");
+    title.className = "photo-name";
+    title.textContent = nop;
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.className = "photo-result";
+    link.textContent = "Buka Gambar QR";
+    link.style.display = "inline-block";
+    link.style.marginTop = "4px";
+
+    card.append(img, title, link);
+    grid.append(card);
+  });
+}
+
+document.getElementById("qrOfficerName").addEventListener("input", renderQrList);
+document.getElementById("qrSize").addEventListener("change", renderQrList);
+
+document.getElementById("copyQrLinksBtn").addEventListener("click", async () => {
+  const nops = Array.from(new Set(getNopList()));
+  const links = nops.map(buildQrUrl).join("\n");
+  try {
+    await navigator.clipboard.writeText(links);
+    document.getElementById("qrStatus").textContent = `${nops.length} link QR berhasil disalin ke clipboard!`;
+  } catch {
+    alert("Gagal menyalin otomatis. Pastikan browser mengizinkan akses clipboard.");
+  }
+});
+
+document.getElementById("downloadQrZipBtn").addEventListener("click", async () => {
+  const nops = Array.from(new Set(getNopList()));
+  const status = document.getElementById("qrStatus");
+  const dlBtn = document.getElementById("downloadQrZipBtn");
+  dlBtn.disabled = true;
+
+  try {
+    const zip = new JSZip();
+    const folder = zip.folder("QR_NOP");
+
+    for (let i = 0; i < nops.length; i++) {
+      const nop = nops[i];
+      status.textContent = `Mengunduh QR ${i + 1} / ${nops.length} (${nop})...`;
+      const res = await fetch(buildQrUrl(nop));
+      if (!res.ok) throw new Error(`Gagal mengambil QR untuk NOP ${nop}`);
+      const blob = await res.blob();
+      folder.file(`${nop}_QR.png`, blob);
+    }
+
+    status.textContent = "Mengemas ZIP QR...";
+    const zipBlob = await zip.generateAsync({ type: "blob" });
+    const url = URL.createObjectURL(zipBlob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "HASIL_QR_NOP.zip";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    status.textContent = `Berhasil! ${nops.length} gambar QR sudah diunduh dalam ZIP.`;
+  } catch (err) {
+    status.textContent = `Gagal membuat ZIP QR: ${err.message}`;
+  } finally {
+    dlBtn.disabled = false;
   }
 });
