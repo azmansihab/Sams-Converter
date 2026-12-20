@@ -567,12 +567,7 @@ const lhplTextBindings = [
   ["lhplJmlBgn", "prevJmlBgn", "1"],
   ["lhplKel", "prevKel", "-"],
   ["lhplKec", "prevKec", "-"],
-  ["lhplLuasBumi", "prevLuasBumi", "Tidak Sesuai"],
-  ["lhplLuasBgn", "prevLuasBgn", "Tidak Sesuai"],
-  ["lhplStatus", "prevStatus", "Pembaharuan Informasi"],
   ["lhplAlat", "prevAlat", "Distometer"],
-  ["lhplPeruntukan", "prevPeruntukan", "Komersial"],
-  ["lhplBuktiHak", "prevBuktiHak", "Tidak"],
   ["lhplSfm", "prevSfm", "Ferdinan Firdaus"],
   ["lhplSurveyor", "prevSurveyor", "Azman Sidi Habibie"]
 ];
@@ -587,6 +582,27 @@ lhplTextBindings.forEach(([inputId, previewId, fallback]) => {
   sync();
 });
 
+// Pilihan coret otomatis (Preview HTML)
+function bindLhplChoicePreview(selectId, previewId, options) {
+  const el = document.getElementById(selectId);
+  const prev = document.getElementById(previewId);
+  if (!el || !prev) return;
+  const sync = () => {
+    prev.innerHTML = options
+      .map(opt => (opt === el.value ? `<strong>${opt}</strong>` : `<del style="color:#555;">${opt}</del>`))
+      .join(" / ");
+  };
+  el.addEventListener("change", sync);
+  sync();
+}
+
+bindLhplChoicePreview("lhplLuasBumi", "prevLuasBumi", ["Sesuai", "Tidak Sesuai"]);
+bindLhplChoicePreview("lhplLuasBgn", "prevLuasBgn", ["Sesuai", "Tidak Sesuai"]);
+bindLhplChoicePreview("lhplStatus", "prevStatus", ["Pecah Bidang", "Gabung Bidang", "Bidang Baru", "Fasum", "Pembaharuan Informasi"]);
+bindLhplChoicePreview("lhplPeruntukan", "prevPeruntukan", ["Komersial", "Non-Komersial"]);
+bindLhplChoicePreview("lhplBuktiHak", "prevBuktiHak", ["Ya", "Tidak"]);
+
+// Upload preview foto, peta & TTD opsional
 function bindLhplImage(inputId, previewId) {
   const input = document.getElementById(inputId);
   const img = document.getElementById(previewId);
@@ -603,8 +619,100 @@ bindLhplImage("lhplFotoDepan", "prevFotoDepan");
 bindLhplImage("lhplFotoSamping", "prevFotoSamping");
 bindLhplImage("lhplPetaSebelum", "prevPetaSebelum");
 bindLhplImage("lhplPetaSesudah", "prevPetaSesudah");
-bindLhplImage("lhplLogo", "prevLhplLogo");
+bindLhplImage("lhplTtdSurveyor", "prevTtdSurveyor");
 
+// QR Code otomatis di lembar LHPL
+function updateLhplQr() {
+  const nop = document.getElementById("lhplNop").value.trim().replace(/[.\-\s]/g, "");
+  const surveyor = document.getElementById("lhplSurveyor").value.trim() || "AZMAN SIDI HABIBIE";
+  const qrImg = document.getElementById("prevLhplQr");
+  const qrText = document.getElementById("prevLhplQrText");
+
+  if (!nop) {
+    qrImg.style.visibility = "hidden";
+    qrText.textContent = "Isi NOP untuk QR";
+    return;
+  }
+
+  const payload = `${nop}_${surveyor.toUpperCase()}`;
+  qrImg.src = `https://quickchart.io/qr?size=200&text=${encodeURIComponent(payload)}`;
+  qrImg.style.visibility = "visible";
+  qrText.textContent = nop;
+}
+
+document.getElementById("lhplNop").addEventListener("input", updateLhplQr);
+document.getElementById("lhplSurveyor").addEventListener("input", updateLhplQr);
+updateLhplQr();
+
+// Cetak / Save PDF A4
 document.getElementById("printLhplBtn").addEventListener("click", () => {
   window.print();
+});
+
+// Helper efek coret untuk Word (.docx)
+function strikeText(text) {
+  return text.split("").map(ch => ch + "\u0336").join("");
+}
+
+function formatChoiceWithStrike(options, selected) {
+  return options
+    .map(opt => (opt === selected ? opt : strikeText(opt)))
+    .join(" / ");
+}
+
+// Generator Word (.docx)
+document.getElementById("generateDocxBtn").addEventListener("click", async () => {
+  const fileInput = document.getElementById("lhplDocxTemplate");
+  const status = document.getElementById("docxStatus");
+  const btn = document.getElementById("generateDocxBtn");
+
+  if (!fileInput.files.length) {
+    alert("Silakan upload file template LHPL (.docx) terlebih dahulu.");
+    return;
+  }
+
+  btn.disabled = true;
+  status.textContent = "Memproses template Word (.docx)...";
+
+  try {
+    const buffer = await fileInput.files[0].arrayBuffer();
+    const zip = new PizZip(buffer);
+    const doc = new window.docxtemplater(zip, { paragraphLoop: true, linebreaks: true });
+
+    const nopClean = document.getElementById("lhplNop").value.trim().replace(/[.\-\s]/g, "") || "NOP";
+
+    doc.render({
+      NOP: document.getElementById("lhplNop").value.trim() || "-",
+      NAMA_OP: document.getElementById("lhplNamaOp").value.trim() || "-",
+      JML_BGN: document.getElementById("lhplJmlBgn").value.trim() || "1",
+      KELURAHAN: document.getElementById("lhplKel").value.trim() || "-",
+      KECAMATAN: document.getElementById("lhplKec").value.trim() || "-",
+      LUAS_BUMI: formatChoiceWithStrike(["Sesuai", "Tidak Sesuai"], document.getElementById("lhplLuasBumi").value),
+      LUAS_BGN: formatChoiceWithStrike(["Sesuai", "Tidak Sesuai"], document.getElementById("lhplLuasBgn").value),
+      STATUS: formatChoiceWithStrike(["Pecah Bidang", "Gabung Bidang", "Bidang Baru", "Fasum", "Pembaharuan Informasi"], document.getElementById("lhplStatus").value),
+      ALAT: document.getElementById("lhplAlat").value.trim() || "Distometer",
+      PERUNTUKAN: formatChoiceWithStrike(["Komersial", "Non-Komersial"], document.getElementById("lhplPeruntukan").value),
+      BUKTI_HAK: formatChoiceWithStrike(["Ya", "Tidak"], document.getElementById("lhplBuktiHak").value),
+      SFM: document.getElementById("lhplSfm").value.trim() || "Ferdinan Firdaus",
+      SURVEYOR: document.getElementById("lhplSurveyor").value.trim() || "Azman Sidi Habibie"
+    });
+
+    const out = doc.getZip().generate({
+      type: "blob",
+      mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    });
+
+    const url = URL.createObjectURL(out);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `LHPL_${nopClean}.docx`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    status.textContent = `Berhasil! File LHPL_${nopClean}.docx telah diunduh.`;
+  } catch (err) {
+    console.error(err);
+    status.textContent = `Gagal memproses template: ${err.message}`;
+  } finally {
+    btn.disabled = false;
+  }
 });

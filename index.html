@@ -7,6 +7,8 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://unpkg.com/pizzip@3.1.7/dist/pizzip.js"></script>
+  <script src="https://unpkg.com/docxtemplater@3.50.0/build/docxtemplater.js"></script>
   <link rel="stylesheet" href="assets/css/style.css" />
 </head>
 <body>
@@ -220,11 +222,11 @@
       <div id="qrPreviewGrid" class="photo-grid"></div>
     </section>
 
-    <!-- TAB 6: LHPL TEMPLATE EDITOR -->
+   <!-- TAB 6: LHPL TEMPLATE EDITOR -->
     <section id="tab-lhpl" class="panel">
-      <h2>LHPL Template Editor (Cetak / Save as PDF)</h2>
+      <h2>LHPL Template Editor (PDF A4 &amp; Word .docx)</h2>
       <p class="sub">
-        Isi data objek pajak, upload foto tampak depan/samping serta peta sebelum/sesudah, lalu klik <strong>Cetak / Save PDF (A4)</strong>.
+        Isi data objek pajak, upload foto &amp; peta, lalu cetak langsung ke PDF (A4) atau unduh sebagai file Word (<code>.docx</code>) dengan format coretan otomatis.
       </p>
 
       <div class="grid-2 no-print">
@@ -310,7 +312,7 @@
         </div>
 
         <div class="info-card">
-          <h3>Upload Foto, Peta &amp; Logo</h3>
+          <h3>Upload Foto, Peta &amp; TTD</h3>
 
           <label for="lhplFotoDepan">Foto Tampak Depan</label>
           <input type="file" id="lhplFotoDepan" accept="image/*" />
@@ -324,19 +326,33 @@
           <label for="lhplPetaSesudah" class="mt">Peta Sesudah Pengukuran (Hijau &amp; Kuning)</label>
           <input type="file" id="lhplPetaSesudah" accept="image/*" />
 
-          <label for="lhplLogo" class="mt">Logo Jaya Raya (Opsional)</label>
-          <input type="file" id="lhplLogo" accept="image/*" />
+          <label for="lhplTtdSurveyor" class="mt">Tanda Tangan Surveyor (Opsional)</label>
+          <input type="file" id="lhplTtdSurveyor" accept="image/*" />
+
+          <div class="note mt">
+            <strong>Logo &amp; QR Otomatis:</strong> Logo Jaya Raya dimuat dari <code>assets/img/logo-jaya-raya.png</code>, dan QR Code dibuat otomatis dari kolom NOP.
+          </div>
 
           <button id="printLhplBtn" class="primary-btn mt" style="width:100%;">
             Cetak / Save as PDF (A4)
           </button>
+
+          <hr style="border:0; border-top:1px solid var(--border); margin:18px 0;" />
+
+          <h3>Generate dari Template Word (.docx)</h3>
+          <label for="lhplDocxTemplate">Upload TEMPLATE_LHPL.docx</label>
+          <input type="file" id="lhplDocxTemplate" accept=".docx" />
+          <button id="generateDocxBtn" class="action-btn mt" style="width:100%; padding:12px;">
+            Download LHPL (.docx)
+          </button>
+          <div class="note mt" id="docxStatus">Belum ada template .docx dipilih.</div>
         </div>
       </div>
 
       <!-- AREA PREVIEW & CETAK A4 -->
       <div id="lhplPaper" class="lhpl-paper">
         <div class="lhpl-header">
-          <img id="prevLhplLogo" class="lhpl-logo" alt="" style="display:none;" />
+          <img id="prevLhplLogo" class="lhpl-logo" src="assets/img/logo-jaya-raya.png" alt="Logo Jaya Raya" />
           <div class="lhpl-header-text">
             <div class="lhpl-agency">BADAN PENDAPATAN DAERAH</div>
             <div class="lhpl-province">PROVINSI DAERAH KHUSUS IBUKOTA JAKARTA</div>
@@ -399,16 +415,17 @@
 
         <div class="lhpl-section-bar">KESIMPULAN HASIL PENGUKURAN LAPANGAN</div>
         <div class="lhpl-text-box">
-          <div>1. Luas Bumi SPPT dengan Luas Bumi Pengukuran : <strong id="prevLuasBumi">Tidak Sesuai</strong></div>
-          <div>2. Luas Bangunan SPPT dengan Luas Bangunan Pengukuran : <strong id="prevLuasBgn">Tidak Sesuai</strong></div>
+          <div>1. Luas Bumi SPPT dengan Luas Bumi Pengukuran : <span id="prevLuasBumi"></span></div>
+          <div>2. Luas Bangunan SPPT dengan Luas Bangunan Pengukuran : <span id="prevLuasBgn"></span></div>
         </div>
 
         <div class="lhpl-section-bar">KETERANGAN TAMBAHAN</div>
         <div class="lhpl-text-box">
-          <div>1. Status Pengukuran : <strong id="prevStatus">Pembaharuan Informasi</strong></div>
+          <div>1. Status Pengukuran : <span id="prevStatus"></span></div>
           <div>2. Pengukuran dilakukan dengan menggunakan <strong id="prevAlat">Distometer</strong></div>
-          <div>3. Peruntukan Bangunan untuk : <strong id="prevPeruntukan">Komersial</strong></div>
-          <div>4. Diperlihatkan Sertifikat / Bukti Hak Lainnya / Gambar Ukur Persil : <strong id="prevBuktiHak">Tidak</strong></div>
+          <div>3. Peruntukan Bangunan untuk : <span id="prevPeruntukan"></span></div>
+          <div>4. Diperlihatkan Sertifikat / Bukti Hak Lainnya / Gambar Ukur Persil* : <span id="prevBuktiHak"></span></div>
+          <div style="font-size:9px; margin-top:4px;">NB : *Coret yang tidak perlu</div>
         </div>
 
         <div class="lhpl-sign-row">
@@ -418,16 +435,23 @@
             <div class="lhpl-sign-space"></div>
             <div class="lhpl-sign-name" id="prevSfm">Ferdinan Firdaus</div>
           </div>
+
+          <div class="lhpl-qr-box">
+            <img id="prevLhplQr" alt="QR NOP" />
+            <div id="prevLhplQrText">NOP</div>
+          </div>
+
           <div class="lhpl-sign">
             <div>Menyusun,</div>
             <div>Junior Spatial Tax Surveyor</div>
-            <div class="lhpl-sign-space"></div>
+            <div class="lhpl-sign-space">
+              <img id="prevTtdSurveyor" alt="" style="max-height:50px; display:none; margin:0 auto;" />
+            </div>
             <div class="lhpl-sign-name" id="prevSurveyor">Azman Sidi Habibie</div>
           </div>
         </div>
       </div>
     </section>
-  </main>
 
   <script src="assets/js/app.js"></script>
 </body>
