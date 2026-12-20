@@ -660,6 +660,15 @@ function formatChoiceWithStrike(options, selected) {
     .join(" / ");
 }
 
+// Update status saat template .docx dipilih
+document.getElementById("lhplDocxTemplate").addEventListener("change", e => {
+  const status = document.getElementById("docxStatus");
+  const file = e.target.files[0];
+  status.textContent = file
+    ? `Template siap: ${file.name}`
+    : "Belum ada template .docx dipilih.";
+});
+
 // Generator Word (.docx)
 document.getElementById("generateDocxBtn").addEventListener("click", async () => {
   const fileInput = document.getElementById("lhplDocxTemplate");
@@ -668,6 +677,13 @@ document.getElementById("generateDocxBtn").addEventListener("click", async () =>
 
   if (!fileInput.files.length) {
     alert("Silakan upload file template LHPL (.docx) terlebih dahulu.");
+    return;
+  }
+
+  if (typeof PizZip === "undefined" || typeof window.docxtemplater === "undefined") {
+    const msg = "Library PizZip atau Docxtemplater belum termuat. Cek koneksi internet atau script di <head> index.html.";
+    status.textContent = msg;
+    alert(msg);
     return;
   }
 
@@ -712,6 +728,7 @@ document.getElementById("generateDocxBtn").addEventListener("click", async () =>
   } catch (err) {
     console.error(err);
     status.textContent = `Gagal memproses template: ${err.message}`;
+    alert(`Gagal memproses template:\n${err.message}`);
   } finally {
     btn.disabled = false;
   }
