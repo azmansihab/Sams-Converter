@@ -95,6 +95,12 @@
           <input type="file" id="pdfFile" accept=".pdf,application/pdf" />
           <p id="pdfFileInfo" class="sub small">Belum ada file dipilih.</p>
 
+          <label for="pdfMode" class="mt">Susunan Halaman per NOP</label>
+          <select id="pdfMode">
+            <option value="4">4 Halaman — SPOP &amp; LSPOP (C, D, 1_F1, 1_F2)</option>
+            <option value="5" selected>5 Halaman — Asistensi: LHPL + SPOP/LSPOP (B, C, D, 1_F1, 1_F2)</option>
+          </select>
+
           <label for="pdfOutputType" class="mt">Format Output</label>
           <select id="pdfOutputType">
             <option value="jpg">JPG saja (direkomendasikan untuk attachment ArcGIS)</option>

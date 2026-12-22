@@ -1,7 +1,8 @@
 pdfjsLib.GlobalWorkerOptions.workerSrc =
   "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
-const PDF_SUFFIXES = ["C", "D", "1_F1", "1_F2"];
+const PDF_SUFFIXES_4 = ["C", "D", "1_F1", "1_F2"];
+const PDF_SUFFIXES_5 = ["B", "C", "D", "1_F1", "1_F2"];
 const PHOTO_CATEGORIES = [
   { label: "Bangunan Tampak Depan (A)", suffix: "A" },
   { label: "Bangunan Tampak Samping (1_G)", suffix: "1_G" },
@@ -93,6 +94,9 @@ document.getElementById("processPdfBtn").addEventListener("click", async () => {
     return;
   }
 
+  const mode = Number(document.getElementById("pdfMode").value); // 4 atau 5
+  const activeSuffixes = mode === 5 ? PDF_SUFFIXES_5 : PDF_SUFFIXES_4;
+
   btn.disabled = true;
   try {
     status.textContent = "Membaca dokumen PDF...";
@@ -102,15 +106,21 @@ document.getElementById("processPdfBtn").addEventListener("click", async () => {
     const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buffer.slice(0)) }).promise;
     const totalPages = pdf.numPages;
 
-    if (totalPages % 4 !== 0) {
-      throw new Error(`Jumlah halaman (${totalPages}) tidak habis dibagi 4.`);
+    if (totalPages % mode !== 0) {
+      throw new Error(
+        `Jumlah halaman (${totalPages}) tidak habis dibagi ${mode}. ` +
+        `Pastikan mode "Susunan Halaman per NOP" sudah sesuai dengan isi PDF.`
+      );
     }
 
-    const totalGroups = totalPages / 4;
+    const totalGroups = totalPages / mode;
     const nops = getNopList();
 
     if (nops.length !== totalGroups) {
-      throw new Error(`PDF berisi ${totalGroups} kelompok NOP (${totalPages} halaman), tetapi daftar NOP berisi ${nops.length} baris.`);
+      throw new Error(
+        `PDF berisi ${totalGroups} kelompok NOP (${totalPages} halaman ÷ ${mode}), ` +
+        `tetapi daftar NOP di Tab 1 berisi ${nops.length} baris.`
+      );
     }
     if (new Set(nops).size !== nops.length) {
       throw new Error("Terdapat NOP duplikat di Tab 1.");
@@ -126,9 +136,9 @@ document.getElementById("processPdfBtn").addEventListener("click", async () => {
       const nop = nops[g];
       const folder = zip.folder(nop);
 
-      for (let i = 0; i < 4; i++) {
-        const pageNum = g * 4 + i + 1;
-        const baseName = `${nop}_${PDF_SUFFIXES[i]}`;
+      for (let i = 0; i < mode; i++) {
+        const pageNum = g * mode + i + 1;
+        const baseName = `${nop}_${activeSuffixes[i]}`;
         status.textContent = `Memproses ${baseName}\nHalaman ${pageNum} / ${totalPages}`;
 
         const page = await pdf.getPage(pageNum);
@@ -163,11 +173,11 @@ document.getElementById("processPdfBtn").addEventListener("click", async () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "HASIL_SPOP_LSPOP_NOP.zip";
+    a.download = mode === 5 ? "HASIL_ASISTENSI_LHPL_SPOP_LSPOP.zip" : "HASIL_SPOP_LSPOP_NOP.zip";
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
 
-    status.textContent = `SELESAI!\n${totalGroups} kelompok NOP (${totalPages} halaman) berhasil dikemas ke ZIP.`;
+    status.textContent = `SELESAI!\nMode: ${mode} halaman/NOP\n${totalGroups} kelompok NOP (${totalPages} halaman) berhasil dikemas ke ZIP.`;
   } catch (err) {
     status.textContent = `GAGAL: ${err.message}`;
     alert(err.message);
